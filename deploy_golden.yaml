@@ -1,0 +1,72 @@
+---
+- name: Apply Golden State to Routers
+  hosts: routers
+  gather_facts: false
+  vars_files:
+    - desired_state.yaml
+
+  tasks:
+    - name: Set router hostname
+      cisco.ios.ios_config:
+        lines:
+          - "hostname {{ inventory_hostname }}-{{ npm_xyz }}"
+      notify: Save configuration
+
+    - name: Configure syslog server
+      cisco.ios.ios_config:
+        lines:
+          - "logging host {{ syslog_server }}"
+      notify: Save configuration
+
+    - name: Configure protected loopback
+      cisco.ios.ios_interfaces:
+        config:
+          - name: "Loopback{{ router_policy.loopback_id }}"
+            description: "{{ router_policy.loopback_description }}"
+            enabled: true
+      notify: Save configuration
+
+    - name: Configure loopback IP
+      cisco.ios.ios_l3_interfaces:
+        config:
+          - name: "Loopback{{ router_policy.loopback_id }}"
+            ipv4:
+              - address: "{{ router_policy.loopback_ip }}/32"
+      notify: Save configuration
+
+  handlers:
+    - name: Save configuration
+      cisco.ios.ios_config:
+        save_when: always
+
+- name: Apply Golden State to Switches
+  hosts: switches
+  gather_facts: false
+  vars_files:
+    - desired_state.yaml
+
+  tasks:
+    - name: Set switch hostname
+      cisco.ios.ios_config:
+        lines:
+          - "hostname {{ inventory_hostname }}-{{ npm_xyz }}"
+      notify: Save configuration
+
+    - name: Configure syslog server
+      cisco.ios.ios_config:
+        lines:
+          - "logging host {{ syslog_server }}"
+      notify: Save configuration
+
+    - name: Configure protected VLAN
+      cisco.ios.ios_vlans:
+        config:
+          - vlan_id: "{{ switch_policy.vlan_id }}"
+            name: "{{ switch_policy.vlan_name }}"
+            state: active
+      notify: Save configuration
+
+  handlers:
+    - name: Save configuration
+      cisco.ios.ios_config:
+        save_when: always

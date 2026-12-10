@@ -1,0 +1,15 @@
+npm_xyz: "055"
+syslog_server: "10.0.137.117"
+
+router_policy:
+  loopback_id: 55
+  loopback_ip: "10.55.55.1"
+  loopback_description: "PROTECTED_BY_GUARDIAN_055"
+
+switch_policy:
+  vlan_id: 555
+  vlan_name: "GUARDIAN_055"
+
+guardian:
+  poll_interval: 15
+  max_heal_attempts: 3
